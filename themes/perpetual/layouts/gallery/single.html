@@ -1,24 +1,59 @@
 {{ define "main" }}
-{{- /* One photo: a page bundle naming its picture in the `image` field. */ -}}
-<article>
-<header class="page-head">
-{{ with .Parent }}{{ if not .IsHome }}<a class="crumb" href="{{ .RelPermalink }}">{{ path.Base .Path }}/</a>{{ end }}{{ end }}
+{{- /* One photo, shown as a viewer: the picture sized to fit the screen, links
+       (and keys, and swipes) to its neighbours, and a strip of the whole gallery.
+       The page is a bundle that names its picture in the `image` field. */ -}}
+{{- $page := . }}
+{{- $gallery := .CurrentSection }}
+{{- $all := $gallery.RegularPages.ByDate.Reverse }}
+{{- $total := len $all }}
+{{- $at := 0 }}
+{{- range $i, $p := $all }}{{ if eq $p.Path $page.Path }}{{ $at = $i }}{{ end }}{{ end }}
+{{- $newer := false }}{{ if gt $at 0 }}{{ $newer = index $all (sub $at 1) }}{{ end }}
+{{- $older := false }}{{ if lt (add $at 1) $total }}{{ $older = index $all (add $at 1) }}{{ end }}
+{{- $name := path.Base .Path | anchorize }}
+{{- $src := false }}
+{{- with .Params.image }}{{ with $page.Resources.GetMatch . }}{{ $src = . }}{{ end }}{{ end }}
+<article class="viewer">
+<div class="viewer-top">
+<a class="crumb" href="{{ $gallery.RelPermalink }}#p-{{ $name }}">{{ path.Base $gallery.Path }}/</a>
+<span class="count">{{ printf "%02d" (add $at 1) }} / {{ printf "%02d" $total }}</span>
+</div>
+
+{{- with $src }}
+{{- /* Two widths for the browser to choose from, plus the original when it is small. */}}
+{{- $set := slice }}
+{{- $large := . }}
+{{- range slice 1100 1760 }}
+{{- if gt $src.Width . }}
+{{- $large = $src.Resize (printf "%dx" .) }}
+{{- $set = $set | append (printf "%s %dw" $large.RelPermalink $large.Width) }}
+{{- end }}
+{{- end }}
+{{- if le $src.Width 1760 }}
+{{- $large = $src }}
+{{- $set = $set | append (printf "%s %dw" $src.RelPermalink $src.Width) }}
+{{- end }}
+{{- $ar := div (float .Width) .Height }}
+{{- $style := printf "view-transition-name:p-%s" $name }}
+{{- with .Colors }}{{ $style = printf "%s;--c:%s" $style (index . 0) }}{{ end }}
+<figure class="shot" style="{{ $style | safeCSS }}">
+<img src="{{ $large.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="min(880px, calc(100vw - 48px), calc((100vh - 250px) * {{ printf "%.3f" $ar }}))" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $page.Title }}" fetchpriority="high">
+</figure>
+{{- end }}
+
+<nav class="shot-nav" aria-label="Browse photos">
+{{ with $newer }}<a rel="prev" href="{{ .RelPermalink }}" title="{{ .Title }}">← newer</a>{{ else }}<span class="off" aria-disabled="true">← newer</span>{{ end }}
+{{ with $older }}<a rel="next" href="{{ .RelPermalink }}" title="{{ .Title }}">older →</a>{{ else }}<span class="off" aria-disabled="true">older →</span>{{ end }}
+<span class="keys" aria-hidden="true">← → to browse · esc for all photos</span>
+</nav>
+
+<header class="shot-head">
 <h1>{{ .Title }}</h1>
 </header>
 <div class="meta">
 <div><span class="k">taken</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></div>
+{{- with $src }}{{ partial "photo-meta.html" . }}{{ end }}
 </div>
-
-{{- $page := . }}
-{{- with .Params.image }}
-{{- with $page.Resources.GetMatch . }}
-{{- $large := . }}
-{{- if gt .Width 1760 }}{{ $large = .Resize "1760x" }}{{ end }}
-<figure class="photo">
-<img src="{{ $large.RelPermalink }}" width="{{ $large.Width }}" height="{{ $large.Height }}" alt="{{ $page.Title }}">
-</figure>
-{{- end }}
-{{- end }}
 
 {{- with .Content }}
 <div class="prose">
@@ -26,13 +61,26 @@
 </div>
 {{- end }}
 
-{{- $older := .PrevInSection }}
-{{- $newer := .NextInSection }}
-{{- if or $older $newer }}
-<nav class="pager" aria-label="More photos">
-{{ with $older }}<a href="{{ .RelPermalink }}"><span class="k">older</span><span class="t">{{ .Title }}</span></a>{{ else }}<span></span>{{ end }}
-{{ with $newer }}<a href="{{ .RelPermalink }}"><span class="k">newer</span><span class="t">{{ .Title }}</span></a>{{ end }}
-</nav>
+<section class="section">
+<div class="section-head">
+<h2><a href="{{ $gallery.RelPermalink }}">{{ path.Base $gallery.Path }}/</a></h2>
+<span>{{ $total }} {{ if eq $total 1 }}photo{{ else }}photos{{ end }}</span>
+</div>
+<div class="strip">
+{{- range $i, $p := $all }}
+{{- with $p.Params.image }}
+{{- with $p.Resources.GetMatch . }}
+{{- $tiny := .Resize "x112 q70" }}
+<a href="{{ $p.RelPermalink }}"{{ if eq $i $at }} aria-current="true"{{ end }}><img src="{{ $tiny.RelPermalink }}" width="{{ $tiny.Width }}" height="{{ $tiny.Height }}" alt="{{ $p.Title }}" loading="lazy" decoding="async"></a>
 {{- end }}
+{{- end }}
+{{- end }}
+</div>
+</section>
+{{- /* Fetch the neighbouring pages ahead of time so moving on feels instant. */}}
+{{ with $older }}<link rel="prefetch" href="{{ .RelPermalink }}">{{ end }}
+{{ with $newer }}<link rel="prefetch" href="{{ .RelPermalink }}">{{ end }}
 </article>
 {{ end }}
+
+{{ define "scripts" }}{{ partial "gallery-scripts.html" . }}{{ end }}

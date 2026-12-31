@@ -1,0 +1,52 @@
+{{- /* Camera details read from a photo file, when it carries any, as entries for
+       a .meta strip. Context: an image resource. Location is never shown: Hugo
+       leaves GPS fields out unless the site configuration asks for them. */ -}}
+{{- if reflect.IsImageResourceWithMeta . }}
+{{- with .Meta }}
+{{- with .Exif }}
+{{- $exif := . }}
+
+{{- $camera := "" }}
+{{- with .Model }}
+{{- $camera = printf "%v" . | strings.TrimSpace }}
+{{- with $exif.Make }}
+{{- $make := printf "%v" . | strings.TrimSpace | lower | title }}
+{{- if not (strings.HasPrefix (lower $camera) (lower $make)) }}{{ $camera = printf "%s %s" $make $camera }}{{ end }}
+{{- end }}
+{{- end }}
+
+{{- $lens := "" }}
+{{- with .LensModel }}{{ $lens = printf "%v" . | strings.TrimSpace }}{{ end }}
+{{- /* Phones put the whole camera name in the lens field; no need to say it twice. */}}
+{{- with .Model }}{{ if strings.HasPrefix (lower $lens) (lower (printf "%v" .)) }}{{ $lens = "" }}{{ end }}{{ end }}
+
+{{- $parts := slice }}
+{{- with or .FocalLengthIn35mmFormat .FocalLength }}
+{{- $parts = $parts | append (printf "%.0fmm" (partial "rational.html" .)) }}
+{{- end }}
+{{- with .FNumber }}
+{{- $parts = $parts | append (printf "ƒ/%s" (printf "%.1f" (partial "rational.html" .) | strings.TrimSuffix ".0")) }}
+{{- end }}
+{{- with .ExposureTime }}
+{{- $t := partial "rational.html" . }}
+{{- if lt $t 1.0 }}
+{{- $parts = $parts | append (printf "1/%.0fs" (div 1.0 $t)) }}
+{{- else }}
+{{- $parts = $parts | append (printf "%ss" (printf "%.1f" $t | strings.TrimSuffix ".0")) }}
+{{- end }}
+{{- end }}
+{{- with .ISO }}{{ $parts = $parts | append (printf "ISO %v" .) }}{{ end }}
+
+{{- with $camera }}
+<div><span class="k">camera</span><span>{{ . }}</span></div>
+{{- end }}
+{{- with $lens }}
+<div><span class="k">lens</span><span>{{ . }}</span></div>
+{{- end }}
+{{- with $parts }}
+<div><span class="k">exposure</span><span>{{ delimit . " · " }}</span></div>
+{{- end }}
+
+{{- end }}
+{{- end }}
+{{- end }}

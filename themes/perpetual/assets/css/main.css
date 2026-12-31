@@ -154,6 +154,8 @@ img {
 }
 .art.run svg {
   animation: flow 90s linear infinite;
+  /* Set from the clock in head.html, so the lines carry on from page to page. */
+  animation-delay: var(--art-t, 0s);
 }
 @keyframes flow {
   to {
@@ -374,54 +376,237 @@ img {
   min-height: 44px;
 }
 
-/* ---------- photos ---------- */
+/* ---------- photos: the mosaic ---------- */
+/* Rows of photos that keep their own shapes. photo-grid.html decides which
+   photos share a row; here each tile takes a share of the row in proportion to
+   its aspect ratio (--ar), which makes the tiles in a row the same height. */
 .photo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-  gap: 24px 16px;
   padding-top: 24px;
 }
 .no-rules .photo-grid {
   padding-top: 8px;
 }
-.photo-grid figure {
+.photo-grid .row {
   display: flex;
-  flex-direction: column;
+  align-items: flex-start;
   gap: 10px;
-  margin: 0;
 }
-.photo-grid img {
-  display: block;
+.photo-grid .row + .row {
+  margin-top: 10px;
+}
+.tile {
+  position: relative;
+  flex: var(--ar) 1 0%;
+  aspect-ratio: var(--ar);
+  min-width: 0;
+  overflow: hidden;
+  background: var(--c, var(--soft)); /* the photo's main colour, until it loads */
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* A short last row: keep the usual height instead of stretching to fill. */
+.row.loose .tile {
+  flex: 0 1 calc(var(--ar) / var(--fit, 3.7) * 100%);
+}
+.tile.wait {
+  /* Set by gallery-scripts.html on tiles below the fold; removed as they scroll in. */
+  opacity: 0;
+  transform: translateY(18px);
+}
+.tile img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 8 / 5;
+  height: 100%;
   object-fit: cover;
-  background: var(--soft);
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.photo-grid figcaption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 14px;
-  line-height: 1.4;
-}
-.photo-grid figcaption span {
+.tile .label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  max-width: 100%;
+  padding: 7px 12px;
+  overflow: hidden;
+  background: var(--bg);
+  font-size: 13px;
   font-weight: 500;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(101%);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.photo-grid time {
-  flex: none;
+.tile .n {
+  margin-right: 10px;
   color: var(--mute);
   font-family: var(--mono);
   font-size: 12px;
+  font-weight: 400;
 }
-.photo {
+.tile:focus-visible img {
+  transform: scale(1.045);
+}
+.tile:focus-visible .label {
+  transform: none;
+}
+@media (hover: hover) {
+  .tile:hover img {
+    transform: scale(1.045);
+  }
+  .tile:hover .label {
+    transform: none;
+  }
+}
+/* Narrow screens: forget the rows and let the tiles wrap, aiming for --row
+   tall. Photos come out larger this way than three or four across would. */
+@media (max-width: 560px) {
+  .photo-grid {
+    --row: 140px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .photo-grid::after {
+    /* Takes the spare room in the last row, so its photos are not blown up. */
+    content: "";
+    flex: 1000 0 0px;
+  }
+  .photo-grid .row {
+    display: contents;
+  }
+  .tile,
+  .row.loose .tile {
+    flex: var(--ar) 1 calc(var(--ar) * var(--row));
+  }
+}
+
+/* ---------- photos: the viewer ---------- */
+.viewer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 0 14px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.viewer-top .count {
+  color: var(--mute);
+}
+.shot {
+  width: fit-content;
+  max-width: 100%;
   margin: 0;
-  padding-top: 32px;
+  background: var(--c, var(--soft));
 }
-.photo img {
+.shot img {
+  /* As large as the column allows, but never taller than the screen has room for. */
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: clamp(280px, calc(100vh - 250px), 1100px);
+  max-height: clamp(280px, calc(100svh - 250px), 1100px);
+}
+.shot-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 28px;
+  padding: 4px 0;
+  border-bottom: var(--rule);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.shot-nav a,
+.shot-nav .off {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.shot-nav .off {
+  color: var(--mute);
+  opacity: 0.5;
+}
+.shot-nav .keys {
+  margin-left: auto;
+  color: var(--mute);
+  font-size: 12px;
+}
+@media (hover: none), (max-width: 560px) {
+  .shot-nav .keys {
+    display: none;
+  }
+}
+.shot-head {
+  padding: 28px 0 24px;
+}
+.shot-head h1 {
+  max-width: 760px;
+  margin: 0;
+  font-size: clamp(26px, 3.4vw, 34px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.viewer .meta .k + span,
+.viewer .meta time {
+  white-space: nowrap;
+}
+.viewer > .section {
+  margin-top: 64px;
+}
+/* The whole gallery in miniature; the current photo is marked. */
+.strip {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  padding: 16px 0 10px;
+  overflow-x: auto;
+  scrollbar-color: var(--hair) transparent;
+  scrollbar-width: thin;
+}
+.strip a {
+  flex: none;
+  opacity: 0.5;
+  transition: opacity 0.25s ease;
+}
+.strip a:hover,
+.strip a:focus-visible,
+.strip a[aria-current] {
+  opacity: 1;
+}
+.strip a[aria-current] {
+  outline: 2px solid var(--acc);
+  outline-offset: -2px;
+}
+.strip img {
+  display: block;
+  width: auto;
+  height: 56px;
   background: var(--soft);
+}
+
+/* ---------- photos: view transitions ---------- */
+/* Pages that show photos opt in from head.html. A tile and its photo page share
+   a transition name, so the picture travels between its two places; the rest of
+   the page cross-fades. Browsers without support change pages as usual. */
+::view-transition-group(*) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile img,
+  .tile .label,
+  .strip a {
+    transition: none;
+  }
 }
 
 /* ---------- page head / meta ---------- */

@@ -33,8 +33,10 @@
 <h2><a href="{{ $gallery.RelPermalink }}">{{ $name }}/</a></h2>
 <a href="{{ $gallery.RelPermalink }}">all {{ $name }}</a>
 </div>
-{{ partial "photo-grid.html" (first 3 .) }}
+{{ partial "photo-grid.html" (dict "pages" (first 3 .) "oneRow" true) }}
 </section>
 {{- end }}
 {{- end }}
 {{ end }}
+
+{{ define "scripts" }}{{ partial "gallery-scripts.html" . }}{{ end }}

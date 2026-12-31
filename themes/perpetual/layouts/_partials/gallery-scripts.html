@@ -1,0 +1,69 @@
+{{/* Behaviour for photo pages. Everything here is an extra: without it the
+     mosaic and the viewer still work as plain links. */ -}}
+<script>
+(function () {
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Mosaic: tiles below the fold rise into place as they scroll into view.
+  // Skipped when the address points at one photo, so that one is never hidden.
+  var tiles = document.querySelectorAll(".photo-grid .tile");
+  if (tiles.length && !calm && !location.hash && "IntersectionObserver" in window) {
+    var seen = new IntersectionObserver(function (entries) {
+      var order = 0;
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.style.transitionDelay = order++ * 70 + "ms";
+        entry.target.classList.remove("wait");
+        seen.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -6% 0px" });
+    tiles.forEach(function (tile) {
+      if (tile.getBoundingClientRect().top > window.innerHeight) {
+        tile.classList.add("wait");
+        seen.observe(tile);
+      }
+    });
+  }
+
+  // Viewer: arrow keys and swipes move between photos, Escape returns to the mosaic.
+  var viewer = document.querySelector(".viewer");
+  if (!viewer) return;
+  function go(selector) {
+    var link = viewer.querySelector(selector);
+    if (link && link.href) window.location.href = link.href;
+  }
+  document.addEventListener("keydown", function (event) {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+    if (event.key === "ArrowLeft") go("a[rel=prev]");
+    else if (event.key === "ArrowRight") go("a[rel=next]");
+    else if (event.key === "Escape") go("a.crumb");
+  });
+
+  var shot = viewer.querySelector(".shot");
+  var startX = null, startY = 0;
+  if (shot) {
+    shot.addEventListener("touchstart", function (event) {
+      startX = null;
+      if (event.touches.length !== 1) return;
+      var x = event.touches[0].clientX;
+      // Leave swipes from the screen edge to the browser's own back and forward gestures.
+      if (x < 24 || x > window.innerWidth - 24) return;
+      startX = x;
+      startY = event.touches[0].clientY;
+    }, { passive: true });
+    shot.addEventListener("touchend", function (event) {
+      if (startX === null) return;
+      var dx = event.changedTouches[0].clientX - startX;
+      var dy = event.changedTouches[0].clientY - startY;
+      startX = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(dx < 0 ? "a[rel=next]" : "a[rel=prev]");
+    }, { passive: true });
+  }
+
+  // Strip: start with the current photo in the middle.
+  var strip = viewer.querySelector(".strip");
+  var current = strip && strip.querySelector("[aria-current]");
+  if (current) strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
+})();
+</script>

@@ -13,5 +13,11 @@
 {{ $css := . | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{ end -}}
-{{/* Apply a saved light/dark choice before first paint. */ -}}
-<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+{{/* Pages that show photos opt in to animated page changes between each other
+     (see "view transitions" in main.css). Browsers without support ignore it. */ -}}
+{{ if or .IsHome (eq .Type "gallery") -}}
+<style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
+{{ end -}}
+{{/* Before first paint: apply a saved light/dark choice, and start the line art
+     where the clock says it should be so it does not jump back on every page. */ -}}
+<script>try{var d=document.documentElement,t=localStorage.getItem("theme");if(t==="dark"||t==="light")d.setAttribute("data-theme",t);d.style.setProperty("--art-t","-"+(Date.now()/1e3%90).toFixed(2)+"s")}catch(e){}</script>

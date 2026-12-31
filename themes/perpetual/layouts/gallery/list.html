@@ -1,5 +1,7 @@
 {{ define "main" }}
-{{- /* A section with `type = "gallery"`: every photo, newest first. */ -}}
+{{- /* A section with `type = "gallery"`: every photo, newest first, as a mosaic. */ -}}
+{{- $photos := .RegularPages.ByDate.Reverse }}
+{{- $count := len $photos }}
 <header class="page-head">
 <h1>{{ .Title }}</h1>
 </header>
@@ -8,5 +10,17 @@
 {{ . }}
 </div>
 {{- end }}
-{{ partial "photo-grid.html" .RegularPages.ByDate.Reverse }}
+{{- with $photos }}
+<section class="section">
+<div class="section-head">
+<h2>{{ $count }} {{ if eq $count 1 }}photo{{ else }}photos{{ end }}</h2>
+{{- $from := (index (last 1 .) 0).Date.Year }}
+{{- $to := (index . 0).Date.Year }}
+<span>{{ $from }}{{ if ne $from $to }} – {{ $to }}{{ end }}</span>
+</div>
+{{ partial "photo-grid.html" (dict "pages" .) }}
+</section>
+{{- end }}
 {{ end }}
+
+{{ define "scripts" }}{{ partial "gallery-scripts.html" . }}{{ end }}

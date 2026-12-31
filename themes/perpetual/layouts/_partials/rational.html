@@ -1,0 +1,13 @@
+{{- /* Turns an Exif value into a number. Many are stored as fractions, such as
+       "28/5" for ƒ/5.6. Returns 0 for anything it cannot read. */ -}}
+{{- $v := 0.0 }}
+{{- $parts := split (printf "%v" .) "/" }}
+{{- $n := index $parts 0 | strings.TrimSpace }}
+{{- if findRE `^-?[0-9]+(\.[0-9]+)?$` $n }}
+{{- $v = float $n }}
+{{- if eq (len $parts) 2 }}
+{{- $d := index $parts 1 | strings.TrimSpace }}
+{{- if and (findRE `^[0-9]+(\.[0-9]+)?$` $d) (ne (float $d) 0.0) }}{{ $v = div $v (float $d) }}{{ end }}
+{{- end }}
+{{- end }}
+{{- return $v }}

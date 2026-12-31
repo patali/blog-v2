@@ -1,16 +1,89 @@
-{{- /* A grid of photo thumbnails. Context: a Pages collection whose pages name
-       a bundled image in the `image` front matter field. */ -}}
-<div class="photo-grid">
-{{- range . }}
-{{- $page := . }}
-{{- with .Params.image }}
+{{- /* A mosaic of photos in which each keeps its own shape, set in rows of even
+       height. Context: a dict with
+         pages   the photo pages to show, in order (each names a bundled image in `image`)
+         oneRow  true to set them all in a single row
+
+       How the rows are made: a row of photos fills the width exactly when it is as
+       tall as  width / (sum of the photos' aspect ratios). So rows whose ratios
+       add up to about the same number ($fit) come out about the same height. The
+       loop below finds the split into rows that keeps every sum closest to $fit
+       (the classic line-breaking method: for each photo, the best row to end on
+       it, given the best split of everything before). It runs when the site is
+       built; the page gets plain rows. Narrow screens ignore the rows and wrap
+       instead (see main.css). */ -}}
+{{- $fit := 3.7 }}
+
+{{- $items := slice }}
+{{- range $i, $page := .pages }}
+{{- with $page.Params.image }}
 {{- with $page.Resources.GetMatch . }}
-{{- $thumb := .Fill "640x400 center" }}
-<figure>
-<a href="{{ $page.RelPermalink }}"><img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ $page.Title }}" loading="lazy" decoding="async"></a>
-<figcaption><span>{{ $page.Title }}</span><time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "2006-01-02" }}</time></figcaption>
-</figure>
+{{- $items = $items | append (dict "page" $page "image" . "ar" (div (float .Width) .Height) "number" (add $i 1)) }}
 {{- end }}
 {{- end }}
+{{- end }}
+{{- $n := len $items }}
+
+{{- /* $starts: the index of the first photo of each row. */}}
+{{- $starts := slice 0 }}
+{{- if and (gt $n 1) (not .oneRow) }}
+{{- /* $upto[i]: the aspect ratios of the first i photos, added up. */}}
+{{- $upto := slice 0.0 }}
+{{- range $items }}{{ $upto = $upto | append (add (index $upto (sub (len $upto) 1)) .ar) }}{{ end }}
+{{- /* $cost[i]: how far from even the best split of the first i photos is.
+       $from[i]: where the last row of that split starts. */}}
+{{- $cost := slice 0.0 }}
+{{- $from := slice 0 }}
+{{- range $i := seq $n }}
+{{- $best := -1.0 }}
+{{- $bestFrom := 0 }}
+{{- range $j := seq (int (math.Max 0 (sub $i 8))) (sub $i 1) }}
+{{- $sum := sub (index $upto $i) (index $upto $j) }}
+{{- $off := sub $sum $fit }}
+{{- $c := mul $off $off }}
+{{- /* A last row that falls short is fine (it is left unstretched), so count it lightly. */}}
+{{- if and (eq $i $n) (lt $sum $fit) }}{{ $c = mul 0.3 $c }}{{ end }}
+{{- $c = add $c (index $cost $j) }}
+{{- if or (lt $best 0.0) (lt $c $best) }}{{ $best = $c }}{{ $bestFrom = $j }}{{ end }}
+{{- end }}
+{{- $cost = $cost | append $best }}
+{{- $from = $from | append $bestFrom }}
+{{- end }}
+{{- /* Walk back from the end to read off where each row starts. */}}
+{{- $back := slice }}
+{{- $i := $n }}
+{{- range seq $n }}
+{{- if gt $i 0 }}
+{{- $i = index $from $i }}
+{{- $back = $back | append $i }}
+{{- end }}
+{{- end }}
+{{- $starts = collections.Reverse $back }}
+{{- end }}
+
+<div class="photo-grid" style="{{ printf "--fit:%.2f" $fit | safeCSS }}">
+{{- range $r, $start := $starts }}
+{{- $end := $n }}
+{{- if lt (add $r 1) (len $starts) }}{{ $end = index $starts (add $r 1) }}{{ end }}
+{{- $row := first (sub $end $start) (after $start $items) }}
+{{- $sum := 0.0 }}
+{{- range $row }}{{ $sum = add $sum .ar }}{{ end }}
+{{- /* A short last row keeps the usual height instead of being stretched to fill. */}}
+{{- $loose := and (not $.oneRow) (eq $end $n) (lt $sum (mul 0.75 $fit)) }}
+<div class="row{{ if $loose }} loose{{ end }}">
+{{- range $row }}
+{{- $page := .page }}
+{{- $thumb := .image.Fit "960x560" }}
+{{- $name := path.Base $page.Path | anchorize }}
+{{- /* --ar: the photo's aspect ratio, which sizes the tile. --c: its main colour,
+       shown until the picture arrives. The transition name pairs the tile with
+       the photo's own page (see "view transitions" in main.css). */}}
+{{- $style := printf "--ar:%.4f;view-transition-name:p-%s" .ar $name }}
+{{- with .image.Colors }}{{ $style = printf "%s;--c:%s" $style (index . 0) }}{{ end }}
+<a class="tile" id="p-{{ $name }}" href="{{ $page.RelPermalink }}" style="{{ $style | safeCSS }}">
+<img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ $page.Title }}" loading="{{ if le .number 4 }}eager{{ else }}lazy{{ end }}" decoding="async">
+<span class="label" aria-hidden="true"><span class="n">{{ printf "%02d" .number }}</span>{{ $page.Title }}</span>
+</a>
+{{- end }}
+</div>
 {{- end }}
 </div>
