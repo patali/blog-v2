@@ -141,6 +141,17 @@ img {
 .art svg {
   display: block;
 }
+/* The echo: bottom-left of the page, turned around so it grows out of that corner. */
+.art-foot {
+  top: auto;
+  right: auto;
+  bottom: 0;
+  left: 0;
+  width: min(560px, 60%);
+  height: 300px;
+  opacity: 0.6;
+  transform: rotate(180deg);
+}
 .art.run svg {
   animation: flow 90s linear infinite;
 }
