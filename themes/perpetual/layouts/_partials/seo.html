@@ -1,0 +1,41 @@
+{{- $desc := "" -}}
+{{- if .Description -}}
+  {{- $desc = .Description -}}
+{{- else if or .IsHome .IsPage -}}
+  {{- $desc = .Summary | plainify | htmlUnescape -}}
+{{- end -}}
+{{- if not $desc -}}
+  {{- $desc = site.Params.description | default "" -}}
+{{- end -}}
+{{- $desc = $desc | strings.TrimSpace | truncate 160 -}}
+
+{{- $image := false -}}
+{{- $page := . -}}
+{{- with .Params.image -}}
+  {{- with $page.Resources.GetMatch . -}}
+    {{- $image = . -}}
+    {{- if gt .Width 1200 }}{{ $image = .Resize "1200x" }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+
+{{ with $desc }}<meta name="description" content="{{ . }}">
+{{ end -}}
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ .Title }}">
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:url" content="{{ .Permalink }}">
+{{ with $desc }}<meta property="og:description" content="{{ . }}">
+{{ end -}}
+{{ if and .IsPage (not .Date.IsZero) }}<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">
+{{ end -}}
+{{ with $image -}}
+<meta property="og:image" content="{{ .Permalink }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ .Permalink }}">
+{{ else -}}
+<meta name="twitter:card" content="summary">
+{{ end -}}
+<meta name="twitter:title" content="{{ .Title }}">
+{{ with $desc }}<meta name="twitter:description" content="{{ . }}">
+{{ end -}}

@@ -1,0 +1,26 @@
+{{/* Light/dark switch. Follows the system setting until the reader picks one. */ -}}
+<script>
+(function () {
+  var button = document.querySelector(".theme-toggle");
+  if (!button) return;
+  var root = document.documentElement;
+  var system = window.matchMedia("(prefers-color-scheme: dark)");
+  function current() {
+    return root.getAttribute("data-theme") || (system.matches ? "dark" : "light");
+  }
+  function label() {
+    var next = current() === "dark" ? "light" : "dark";
+    button.textContent = "[" + next + "]";
+    button.setAttribute("aria-label", "Switch to " + next + " theme");
+  }
+  button.hidden = false;
+  label();
+  system.addEventListener("change", label);
+  button.addEventListener("click", function () {
+    var next = current() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    label();
+  });
+})();
+</script>

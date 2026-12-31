@@ -1,0 +1,4 @@
+name = "perpetual"
+description = "A quiet, typographic theme with console details, light and dark modes, and optional background line art."
+min_version = "0.158.0"
+tags = ["blog", "minimal", "dark", "light", "typography", "gallery"]

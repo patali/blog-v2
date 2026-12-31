@@ -7,10 +7,12 @@ type = ""
 draft = false
 +++
 {{< youtube "5JcSu7h-I40" >}}
+
 ---
 I started my career because of that one famous TED talk (the one linked above) on multi-touch user interfaces by Jeff Han. The way he presented his experiments and solutions, the sheer awesomeness of simultaneous multiple inputs in user interfaces, it had such a profound effect on my young brain that it kickstarted a latent need to build things from scratch. I went deeper and found a group called NUIGroup, a forum with people from all over the world experimenting and finding ways to build multitouch hardware on their own. Learning from that group, I built a multitouch screen using a projector, camera, and infrared lasers. Simultaneously, I joined a group of people developing SDKs for building apps with multitouch UX. I was one of the core contributors to the PyMT project, which later evolved into Kivy.org. I learned so much being part of that group, thanks to some amazing people and mentors.
 
 {{< vimeo id=5379033 allowFullScreen=false loading=lazy >}}
+
 The video of my final year project. I built both the software and the hardware. Wish I had captured a better video of the hardware :D
 
 All these memories came flooding back when I saw someone saying that Unity has magical support for multitouch input from the MacBook trackpad. Immediately I was like, "hey, I've seen this one" — 15+ years ago in the PyMT IRC channel. We added support for it back then in PyMT. Essentially, MacBook's trackpad raw input can be accessed using some undocumented C APIs. We used to struggle finding hardware with multitouch support, and people were using clever ways to identify and hack multitouch devices to allow multiple inputs. So the Mac trackpad was just plain awesome, we could use something that was right there to test our software. After the Unity guy, I saw someone else mentioning this again and gatekeeping how they did it. O_o

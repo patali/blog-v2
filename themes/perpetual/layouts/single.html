@@ -1,0 +1,36 @@
+{{ define "main" }}
+{{- $isPost := in site.MainSections .Type }}
+<article>
+{{ partial "page-top.html" . }}
+<header class="page-head">
+{{ with .Parent }}{{ if not .IsHome }}<a class="crumb" href="{{ .RelPermalink }}">{{ path.Base .Path }}/</a>{{ end }}{{ end }}
+<h1>{{ .Title }}</h1>
+</header>
+
+{{- if $isPost }}
+<div class="meta">
+<div><span class="k">published</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></div>
+<div><span class="k">reading time</span><span>{{ .ReadingTime }} min</span></div>
+{{- with .GetTerms "tags" }}
+<div class="tags"><span class="k">tags</span><div class="tag-list">{{ range . }}<a href="{{ .RelPermalink }}">#{{ .Data.Term | urlize }}</a>{{ end }}</div></div>
+{{- end }}
+</div>
+{{- end }}
+
+<div class="prose">
+{{ .Content }}
+</div>
+
+{{- if $isPost }}
+{{- /* With Hugo's default newest-first order, "next" is the newer page. */ -}}
+{{- $older := .PrevInSection }}
+{{- $newer := .NextInSection }}
+{{- if or $older $newer }}
+<nav class="pager" aria-label="More posts">
+{{ with $older }}<a href="{{ .RelPermalink }}"><span class="k">older</span><span class="t">{{ .Title }}</span></a>{{ else }}<span></span>{{ end }}
+{{ with $newer }}<a href="{{ .RelPermalink }}"><span class="k">newer</span><span class="t">{{ .Title }}</span></a>{{ end }}
+</nav>
+{{- end }}
+{{- end }}
+</article>
+{{ end }}

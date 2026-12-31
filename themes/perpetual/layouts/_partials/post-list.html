@@ -1,0 +1,11 @@
+{{- /* A year-grouped index of posts. Context: a Pages collection. */ -}}
+{{- range .GroupByDate "2006" }}
+<div class="year">
+<div class="year-label">{{ .Key }}</div>
+<div class="year-posts">
+{{- range .Pages }}
+<a class="post-row" href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01-02" }}</time><span class="title">{{ .Title }}</span><span class="mins">{{ .ReadingTime }} min</span></a>
+{{- end }}
+</div>
+</div>
+{{- end }}

@@ -1,0 +1,4 @@
+{{- /* Images in content: use a bundled file when the path matches one, and load lazily. */ -}}
+{{- $src := .Destination -}}
+{{- with .Page.Resources.GetMatch .Destination }}{{ $src = .RelPermalink }}{{ end -}}
+<img src="{{ $src | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">

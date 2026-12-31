@@ -1,0 +1,21 @@
+{{ define "main" }}
+{{- /* Section and tag pages: every post, newest first, grouped by year. */ -}}
+{{- $pages := .RegularPagesRecursive }}
+{{- if eq .Kind "term" }}{{ $pages = .Pages }}{{ end }}
+{{- $count := len $pages }}
+<header class="page-head">
+{{ with .Parent }}{{ if not .IsHome }}<a class="crumb" href="{{ .RelPermalink }}">{{ path.Base .Path }}/</a>{{ end }}{{ end }}
+<h1>{{ if eq .Kind "term" }}#{{ .Data.Term | urlize }}{{ else }}{{ .Title }}{{ end }}</h1>
+</header>
+
+{{- with .Content }}
+<div class="prose">
+{{ . }}
+</div>
+{{- end }}
+
+<section class="section">
+<div class="section-head"><h2>{{ $count }} {{ if eq $count 1 }}post{{ else }}posts{{ end }}</h2></div>
+{{ partial "post-list.html" $pages }}
+</section>
+{{ end }}

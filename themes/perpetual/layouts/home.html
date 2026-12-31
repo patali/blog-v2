@@ -1,0 +1,40 @@
+{{ define "main" }}
+<section class="hero">
+<h1>{{ site.Params.tagline | default site.Title }}</h1>
+{{ with .Content }}<div class="intro">{{ . }}</div>{{ end }}
+</section>
+
+{{- /* Posts: the most recent params.homePosts from the main section(s), by year. */ -}}
+{{- $posts := where site.RegularPages "Type" "in" site.MainSections }}
+{{- $limit := site.Params.homePosts | default 10 }}
+{{- with $posts }}
+{{- $section := site.GetPage (printf "/%s" (index site.MainSections 0)) }}
+{{- $count := len . }}
+<section class="section">
+<div class="section-head">
+<h2>{{ with $section }}<a href="{{ .RelPermalink }}">{{ path.Base .Path }}/</a>{{ else }}posts/{{ end }}</h2>
+{{ if and $section (gt $count $limit) -}}
+<a href="{{ $section.RelPermalink }}">all {{ $count }} posts</a>
+{{- else -}}
+<span>{{ $count }} {{ if eq $count 1 }}post{{ else }}posts{{ end }}</span>
+{{- end }}
+</div>
+{{ partial "post-list.html" (first $limit .) }}
+</section>
+{{- end }}
+
+{{- /* Photos: the three newest from every section of type "gallery". */ -}}
+{{- range where site.Sections "Type" "gallery" }}
+{{- $gallery := . }}
+{{- $name := path.Base .Path }}
+{{- with .RegularPages.ByDate.Reverse }}
+<section class="section">
+<div class="section-head">
+<h2><a href="{{ $gallery.RelPermalink }}">{{ $name }}/</a></h2>
+<a href="{{ $gallery.RelPermalink }}">all {{ $name }}</a>
+</div>
+{{ partial "photo-grid.html" (first 3 .) }}
+</section>
+{{- end }}
+{{- end }}
+{{ end }}

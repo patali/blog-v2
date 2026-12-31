@@ -1,0 +1,11 @@
+<header class="site-header">
+<a class="brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+<nav class="site-nav" aria-label="Main">
+{{- $page := . }}
+{{- range site.Menus.main }}
+<a href="{{ .URL }}"{{ if or ($page.IsMenuCurrent .Menu .) ($page.HasMenuCurrent .Menu .) }} aria-current="page"{{ end }}>{{ .Name }}</a>
+{{- end }}
+{{/* Shown and labelled by scripts.html; stays hidden without JavaScript. */ -}}
+<button class="theme-toggle" type="button" hidden>[dark]</button>
+</nav>
+</header>

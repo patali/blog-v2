@@ -1,0 +1,12 @@
+{{ define "main" }}
+{{- /* A section with `type = "gallery"`: every photo, newest first. */ -}}
+<header class="page-head">
+<h1>{{ .Title }}</h1>
+</header>
+{{- with .Content }}
+<div class="prose">
+{{ . }}
+</div>
+{{- end }}
+{{ partial "photo-grid.html" .RegularPages.ByDate.Reverse }}
+{{ end }}

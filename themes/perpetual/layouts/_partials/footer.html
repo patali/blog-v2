@@ -1,0 +1,10 @@
+<footer class="site-footer">
+<span class="who">{{ site.Params.author | default site.Title }}</span>
+{{ with site.Menus.footer -}}
+<nav aria-label="Elsewhere">
+{{- range . }}
+<a href="{{ .URL }}"{{ if strings.HasPrefix .URL "http" }} rel="me noopener"{{ end }}>{{ .Name }}</a>
+{{- end }}
+</nav>
+{{ end -}}
+</footer>

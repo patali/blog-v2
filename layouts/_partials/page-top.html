@@ -1,8 +1,7 @@
-{{ define "main" }}
-{{ if eq .Title "About" }}
-{{ $chotu := resources.Get "chotu.png" }}
-{{ $chotuSmile := resources.Get "chotu_smile.png" }}
-
+{{- /* Site-specific: Chotu sits above the title on the About page and smiles on hover or touch. */ -}}
+{{- if eq .Title "About" }}
+{{- $chotu := resources.Get "chotu.png" }}
+{{- $chotuSmile := resources.Get "chotu_smile.png" }}
 <div
   class="chotu-img"
   id="chotuImg"
@@ -17,35 +16,19 @@
   .chotu-img {
     display: block;
     width: 300px;
+    max-width: 100%;
     height: 210px;
-    margin: 0 auto 0 auto;
+    margin: 48px 0 -16px;
     background-image: url('{{ $chotu.RelPermalink }}');
     background-size: contain;
     background-repeat: no-repeat;
-    background-position: center;
-    filter: brightness(0) invert(0);
+    background-position: left center;
+    /* Drawn in black; the theme's --invert token flips it to white in dark mode. */
+    filter: brightness(0) invert(var(--invert, 0));
     transition: filter 0.3s, background-image 0.1s;
     -webkit-user-drag: none;
     -webkit-touch-callout: none;
     user-select: none;
-  }
-  body.dark .chotu-img,
-  html[data-theme='dark'] .chotu-img {
-    filter: brightness(0) invert(1);
-  }
-  body.light .chotu-img,
-  html[data-theme='light'] .chotu-img {
-    filter: brightness(0) invert(0);
-  }
-  @media (prefers-color-scheme: dark) {
-    .chotu-img {
-      filter: brightness(0) invert(1);
-    }
-  }
-  @media (prefers-color-scheme: light) {
-    .chotu-img {
-      filter: brightness(0) invert(0);
-    }
   }
 </style>
 <script>
@@ -67,9 +50,4 @@
     });
   }
 </script>
-{{ end }}
-
-<h1>{{ .Title }}</h1>
-{{ .Content }}
-{{ end }}
-
+{{- end }}

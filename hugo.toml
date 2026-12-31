@@ -1,24 +1,53 @@
-baseurl = "https://patali.dev/"
+baseURL = "https://patali.dev/"
 title = "patali.dev"
-theme = "hugo-theme-console"
-languageCode = "en-us"
+locale = "en-us"
+theme = "perpetual"
 
 [params]
-  # Cutting off the page title to two chars for mobile (console-demo -> co)
-  titleCutting = false 
+  author = "Sharath Patali"
+  # The large heading on the home page. The intro below it is content/_index.md.
+  tagline = "Notes from a perpetual student"
+  # Sections whose pages count as posts.
+  mainSections = ["posts"]
+  # How many of the newest posts the home page lists.
+  homePosts = 10
+  # Background line art: "animated", "static" or "off".
+  lineArt = "animated"
+  # Faint lines between rows and sections. Set to false for none.
+  separators = true
 
-  # Set the animation style -- https://animate.style/
-  # To disable animations, please remove or comment animationStyle parameter
-  animateStyle = "animated zoomIn fast"
+[menus]
+  [[menus.main]]
+    name = "posts/"
+    pageRef = "/posts"
+    weight = 10
+  [[menus.main]]
+    name = "photos/"
+    pageRef = "/photos"
+    weight = 20
+  [[menus.main]]
+    name = "about/"
+    pageRef = "/about"
+    weight = 30
 
-  [[params.navlinks]]
-  name = "about/"
-  url = "about/"
+  [[menus.footer]]
+    name = "rss"
+    url = "/index.xml"
+    weight = 10
+  [[menus.footer]]
+    name = "github"
+    url = "https://github.com/patali"
+    weight = 20
+  [[menus.footer]]
+    name = "twitter"
+    url = "https://twitter.com/sharathpatali"
+    weight = 30
+  [[menus.footer]]
+    name = "linkedin"
+    url = "https://www.linkedin.com/in/sharathpatali/"
+    weight = 40
 
-  [[params.navlinks]]
-  name = "posts/"
-  url = "posts/"
-  
-  [[params.navlinks]]
-  name = "photos/"
-  url = "photos/"
+[markup]
+  [markup.highlight]
+    # Code is coloured with CSS classes so it follows light and dark mode.
+    noClasses = false

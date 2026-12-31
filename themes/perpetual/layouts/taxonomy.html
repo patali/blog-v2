@@ -1,0 +1,11 @@
+{{ define "main" }}
+{{- /* The index of a taxonomy, e.g. /tags/: every term with its post count. */ -}}
+<header class="page-head">
+<h1>{{ .Title }}</h1>
+</header>
+<div class="tag-cloud">
+{{- range .Data.Terms.Alphabetical }}
+<a href="{{ .Page.RelPermalink }}">#{{ .Page.Data.Term | urlize }} <small>{{ .Count }}</small></a>
+{{- end }}
+</div>
+{{ end }}

@@ -1,0 +1,16 @@
+{{- /* A grid of photo thumbnails. Context: a Pages collection whose pages name
+       a bundled image in the `image` front matter field. */ -}}
+<div class="photo-grid">
+{{- range . }}
+{{- $page := . }}
+{{- with .Params.image }}
+{{- with $page.Resources.GetMatch . }}
+{{- $thumb := .Fill "640x400 center" }}
+<figure>
+<a href="{{ $page.RelPermalink }}"><img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ $page.Title }}" loading="lazy" decoding="async"></a>
+<figcaption><span>{{ $page.Title }}</span><time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "2006-01-02" }}</time></figcaption>
+</figure>
+{{- end }}
+{{- end }}
+{{- end }}
+</div>

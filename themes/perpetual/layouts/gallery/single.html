@@ -1,0 +1,38 @@
+{{ define "main" }}
+{{- /* One photo: a page bundle naming its picture in the `image` field. */ -}}
+<article>
+<header class="page-head">
+{{ with .Parent }}{{ if not .IsHome }}<a class="crumb" href="{{ .RelPermalink }}">{{ path.Base .Path }}/</a>{{ end }}{{ end }}
+<h1>{{ .Title }}</h1>
+</header>
+<div class="meta">
+<div><span class="k">taken</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></div>
+</div>
+
+{{- $page := . }}
+{{- with .Params.image }}
+{{- with $page.Resources.GetMatch . }}
+{{- $large := . }}
+{{- if gt .Width 1760 }}{{ $large = .Resize "1760x" }}{{ end }}
+<figure class="photo">
+<img src="{{ $large.RelPermalink }}" width="{{ $large.Width }}" height="{{ $large.Height }}" alt="{{ $page.Title }}">
+</figure>
+{{- end }}
+{{- end }}
+
+{{- with .Content }}
+<div class="prose">
+{{ . }}
+</div>
+{{- end }}
+
+{{- $older := .PrevInSection }}
+{{- $newer := .NextInSection }}
+{{- if or $older $newer }}
+<nav class="pager" aria-label="More photos">
+{{ with $older }}<a href="{{ .RelPermalink }}"><span class="k">older</span><span class="t">{{ .Title }}</span></a>{{ else }}<span></span>{{ end }}
+{{ with $newer }}<a href="{{ .RelPermalink }}"><span class="k">newer</span><span class="t">{{ .Title }}</span></a>{{ end }}
+</nav>
+{{- end }}
+</article>
+{{ end }}

@@ -1,0 +1,9 @@
+{{- /* Fenced code: a labelled panel, highlighted with CSS classes (styled in
+       main.css for both light and dark). Line numbers appear from four lines up. */ -}}
+{{- $code := strings.TrimRight "\n" .Inner -}}
+{{- $lines := len (split $code "\n") -}}
+{{- $opts := merge .Options (dict "noClasses" false "lineNos" (ge $lines 4) "lineNumbersInTable" false) -}}
+<figure class="code">
+{{- with .Type }}<figcaption>{{ . }}</figcaption>{{ end }}
+{{ transform.Highlight $code (.Type | default "text") $opts }}
+</figure>

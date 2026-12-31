@@ -1,6 +1,9 @@
 {{ define "main" }}
-<p style="font-size: 1rem; font-weight: bold;">O-oh! It seems you've wandered off the beaten path.</p>
-<a href="{{ .Site.BaseURL }}">
-    <img src="https://patali-blogs-bucket.s3.us-east-2.amazonaws.com/patali.in/patali_in_404.jpg" alt="patali.dev 404" class="img-responsive">
-</a>
+<header class="page-head">
+<span class="crumb">404/</span>
+<h1>O-oh! It seems you've wandered off the beaten path.</h1>
+</header>
+<div class="prose">
+<p><a href="{{ site.Home.RelPermalink }}"><img src="https://patali-blogs-bucket.s3.us-east-2.amazonaws.com/patali.in/patali_in_404.jpg" alt="patali.dev 404"></a></p>
+</div>
 {{ end }}

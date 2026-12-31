@@ -1,0 +1,4 @@
+{{- /* Headings in content sit one level below the page title, and each gets a
+       "#" link to itself. */ -}}
+{{- $level := math.Min 6 (add .Level 1) -}}
+<h{{ $level }} id="{{ .Anchor }}"><a class="anchor" href="#{{ .Anchor }}" aria-hidden="true" tabindex="-1">#</a><span>{{ .Text }}</span></h{{ $level }}>
