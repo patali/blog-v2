@@ -20,4 +20,4 @@
 {{ end -}}
 {{/* Before first paint: apply a saved light/dark choice, and start the line art
      where the clock says it should be so it does not jump back on every page. */ -}}
-<script>try{var d=document.documentElement,t=localStorage.getItem("theme");if(t==="dark"||t==="light")d.setAttribute("data-theme",t);d.style.setProperty("--art-t","-"+(Date.now()/1e3%90).toFixed(2)+"s")}catch(e){}</script>
+<script>try{var d=document.documentElement,t=localStorage.getItem("theme");if(t==="dark"||t==="light")d.setAttribute("data-theme",t);d.style.setProperty("--art-t","-"+(Date.now()/1e3%3600).toFixed(2)+"s")}catch(e){}</script>

@@ -1,14 +1,17 @@
 {{- /*
   Background line art: 18 flowing lines, one 768px period drawn once and repeated
   with <use> so the strip can loop. CSS (.art in main.css) fades it out and, when
-  params.lineArt is "animated", slides it by exactly one period. No JavaScript.
-  Three periods in all: the frame is up to 900px wide and the strip slides up to
-  768px, so two would leave the right edge bare near the end of each loop.
+  params.lineArt is "animated", slides it by exactly one period. It needs no
+  JavaScript; scripts.html only pauses it while it is off screen.
+  The strip is as wide as the widest frame plus one period (900 + 768), and no
+  wider, since the browser keeps the whole strip in graphics memory while it
+  moves. That takes part of a third period: two would leave the right edge bare
+  near the end of each loop.
 */ -}}
 {{- $mode := site.Params.lineArt | default "animated" -}}
 {{- if ne $mode "off" }}
 <div class="art{{ if eq $mode "animated" }} run{{ end }}" aria-hidden="true">
-<svg width="2304" height="480" viewBox="0 0 2304 480" fill="none" stroke="currentColor" stroke-width="1">
+<svg width="1668" height="480" viewBox="0 0 1668 480" fill="none" stroke="currentColor" stroke-width="1">
 <g id="art-lines">
 <path d="M0 42.4C32 45.8 64 47.7 96 48S160 45.3 192 44.6S256 43.9 288 43.5S352 44.3 384 42.4S448 35.8 480 32.5S544 23.3 576 22.6S640 24.7 672 28S736 39.1 768 42.4"/>
 <path d="M0 71.2C32 74.4 64 74 96 73.5S160 69 192 68S256 67.9 288 67.1S352 66.1 384 63.1S448 52.7 480 49.1S544 40.8 576 41.7S640 49.3 672 54.3S736 68 768 71.2"/>
@@ -33,11 +36,15 @@
 <use href="#art-lines" x="1536"/>
 </svg>
 </div>
-{{- /* A smaller, fainter echo in the opposite corner, at the end of the page. It reuses the lines above and stays still. */}}
-<div class="art art-foot" aria-hidden="true">
-<svg width="960" height="300" viewBox="0 0 1536 480" fill="none" stroke="currentColor" stroke-width="1">
+{{- /* A smaller, fainter echo in the opposite corner, at the end of the page. It
+       reuses the lines above at 5/8 of the size, so one period is 480px here, and
+       drifts more slowly. Being turned around, it appears to flow the other way.
+       Its strip is 560 + 480 = 1040px wide, which is 1664 units of the drawing. */}}
+<div class="art art-foot{{ if eq $mode "animated" }} run{{ end }}" aria-hidden="true">
+<svg width="1040" height="300" viewBox="0 0 1664 480" fill="none" stroke="currentColor" stroke-width="1">
 <use href="#art-lines"/>
 <use href="#art-lines" x="768"/>
+<use href="#art-lines" x="1536"/>
 </svg>
 </div>
 {{- end }}

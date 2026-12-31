@@ -24,3 +24,24 @@
   });
 })();
 </script>
+{{- if eq (site.Params.lineArt | default "animated") "animated" }}
+{{/* Line art drifts only while it is on screen. A running animation costs the
+     browser work on every frame even when it is scrolled out of sight, so each
+     corner is switched off there and picks up again from the clock, the same way
+     head.html starts it, which keeps it in step from page to page. */ -}}
+<script>
+(function () {
+  if (!("IntersectionObserver" in window)) return;
+  var watch = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      var art = entry.target;
+      if (entry.isIntersecting && art.classList.contains("idle")) {
+        art.style.setProperty("--art-t", "-" + (Date.now() / 1e3 % 3600).toFixed(2) + "s");
+      }
+      art.classList.toggle("idle", !entry.isIntersecting);
+    });
+  }, { rootMargin: "200px" });
+  document.querySelectorAll(".art.run").forEach(function (art) { watch.observe(art); });
+})();
+</script>
+{{- end }}

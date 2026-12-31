@@ -126,6 +126,13 @@ img {
 }
 
 /* ---------- line art ---------- */
+/* Kept cheap on purpose, since it runs for as long as a page is open:
+   - the fade is a gradient of the page colour laid over the lines, not a mask,
+     and the echo is fainter through its stroke, not through group opacity; both
+     look the same on a flat page and neither needs an offscreen buffer;
+   - the drift moves in half-pixel steps (17 a second at most), so the browser
+     redraws on those steps instead of on every frame of the display;
+   - each corner stops while it is scrolled out of sight. */
 .art {
   position: absolute;
   top: 0;
@@ -135,8 +142,12 @@ img {
   overflow: hidden;
   pointer-events: none;
   color: var(--art);
-  -webkit-mask-image: radial-gradient(120% 120% at 100% 0, #000 34%, transparent 76%);
-  mask-image: radial-gradient(120% 120% at 100% 0, #000 34%, transparent 76%);
+}
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 120% at 100% 0, transparent 34%, var(--bg) 76%);
 }
 .art svg {
   display: block;
@@ -149,18 +160,37 @@ img {
   left: 0;
   width: min(560px, 60%);
   height: 300px;
-  opacity: 0.6;
   transform: rotate(180deg);
 }
+.art-foot svg {
+  stroke-opacity: 0.6;
+}
 .art.run svg {
-  animation: flow 90s linear infinite;
-  /* Set from the clock in head.html, so the lines carry on from page to page. */
+  /* 768px in 1536 steps. */
+  animation: flow 90s steps(1536) infinite;
+  /* Set from the clock in head.html, so the lines carry on from page to page.
+     It counts within an hour, which both loop lengths (90s, 120s) divide evenly. */
   animation-delay: var(--art-t, 0s);
 }
 @keyframes flow {
   to {
     transform: translateX(-768px);
   }
+}
+/* The echo slides by its own, smaller period (480px in 960 steps), more slowly. */
+.art-foot.run svg {
+  animation-name: flow-foot;
+  animation-duration: 120s;
+  animation-timing-function: steps(960);
+}
+@keyframes flow-foot {
+  to {
+    transform: translateX(-480px);
+  }
+}
+/* Off screen (set in scripts.html): nothing to see, so nothing runs. */
+.art.idle svg {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .art.run svg {
@@ -921,8 +951,9 @@ figure.code .ln {
 
 /* ---------- small screens / print ---------- */
 @media (max-width: 560px) {
-  .art {
-    opacity: 0.6;
+  /* Fainter on a phone, where the lines sit closer to the text. */
+  .art svg {
+    stroke-opacity: 0.6;
   }
   .hero {
     padding: 48px 0;
