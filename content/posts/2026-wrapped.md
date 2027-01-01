@@ -1,5 +1,5 @@
 +++
-date = 2026-12-31T09:00:00+05:30
+date = 2027-01-01T09:00:00+05:30
 disable_comments = false
 tags = ["reflection", "hardware", "2026", "3d-printing", "local-llm", "travel", "wrapped"]
 title = "2026 - Wrapped"
@@ -106,7 +106,7 @@ I loved The End of Oak Street. It's an extraordinary survival sci-fi movie, and 
 ## Closing Notes
 I'm entering 2027 with a lot of hope, as well as a bit of apprehension. Everything is changing so quickly that I can't tell what it will all normalise to. What will my job look like in a few years? What will the opportunities look like for someone who is just starting out? I don't know, and I don't think anyone does.
 
-But I keep coming back to one thing: I have never run out of problems to solve. Every time something became easier to build this year, my list of things to build only got longer. The tools will change and so will the job titles, but the problems will only be abundant. I'm positive about that.
+But I have never run out of problems to solve. The tools will change and so will the job titles, but the problems will only be abundant. I'm positive about that.
 
 
 **Happy new year!**
